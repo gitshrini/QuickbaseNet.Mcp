@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Microsoft.Extensions.Logging;
 using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
@@ -7,7 +8,7 @@ namespace QuickbaseNet.Mcp;
 
 /// <summary>Table schemas as MCP resources.</summary>
 [McpServerResourceType]
-public sealed class SchemaResources(SchemaCache schemas)
+public sealed partial class SchemaResources(SchemaCache schemas)
 {
     /// <summary>URI template for a table schema.</summary>
     public const string UriTemplate = "quickbase://{appId}/{tableId}/schema";
@@ -24,14 +25,27 @@ public sealed class SchemaResources(SchemaCache schemas)
     }
 
     /// <summary>Lists one schema resource per allowed table.</summary>
-    public static async ValueTask<ListResourcesResult> ListAsync(AppCatalog catalog, ServerSettings settings, CancellationToken cancellationToken)
+    /// <remarks>An app Quickbase refuses is left out and logged, so one bad token or app ID does not hide the rest.</remarks>
+    public static async ValueTask<ListResourcesResult> ListAsync(AppCatalog catalog, ServerSettings settings, ILogger logger, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(logger);
         var result = new ListResourcesResult();
         foreach (var appId in settings.AllowedApps)
         {
-            foreach (var table in await catalog.ListTablesAsync(appId, cancellationToken).ConfigureAwait(false))
+            IReadOnlyList<Table> tables;
+            try
+            {
+                tables = await catalog.ListTablesAsync(appId, cancellationToken).ConfigureAwait(false);
+            }
+            catch (QuickbaseException ex)
+            {
+                TablesUnavailable(logger, appId, ex.Message);
+                continue;
+            }
+
+            foreach (var table in tables)
             {
                 result.Resources.Add(new Resource
                 {
@@ -45,4 +59,7 @@ public sealed class SchemaResources(SchemaCache schemas)
 
         return result;
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Left app {AppId} out of the resource list: {Reason}")]
+    private static partial void TablesUnavailable(ILogger logger, string appId, string reason);
 }

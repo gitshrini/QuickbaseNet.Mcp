@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using ModelContextProtocol.Protocol;
 using QuickbaseNet;
@@ -55,7 +56,8 @@ public static class QuickbaseMcpServiceCollectionExtensions
             .WithListResourcesHandler((context, cancellationToken) =>
             {
                 var provider = context.Services ?? throw new InvalidOperationException("Request services are not available.");
-                return SchemaResources.ListAsync(provider.GetRequiredService<AppCatalog>(), settings, cancellationToken);
+                var logger = provider.GetRequiredService<ILoggerFactory>().CreateLogger<SchemaResources>();
+                return SchemaResources.ListAsync(provider.GetRequiredService<AppCatalog>(), settings, logger, cancellationToken);
             });
 
         if (settings.Mode == AccessMode.Write)

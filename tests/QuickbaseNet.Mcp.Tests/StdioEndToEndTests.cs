@@ -91,6 +91,17 @@ public sealed class StdioEndToEndTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task Resource_list_is_empty_when_Quickbase_refuses_the_app()
+    {
+        _realm.Tables.Clear();
+        var client = await StartAsync("read");
+
+        var resources = await client.ListResourcesAsync(cancellationToken: Ct);
+
+        Assert.Empty(resources);
+    }
+
+    [Fact]
     public async Task Prompts_are_listed_and_filled_in()
     {
         var client = await StartAsync("read");
