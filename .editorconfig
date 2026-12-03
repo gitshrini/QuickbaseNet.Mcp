@@ -92,3 +92,7 @@ dotnet_diagnostic.CA1062.severity = none
 dotnet_diagnostic.CA1849.severity = none
 dotnet_diagnostic.CA1861.severity = none
 dotnet_diagnostic.CA2000.severity = none
+
+[src/QuickbaseNet.Mcp.{Stdio,Http}/**.cs]
+# Hosts have no synchronization context to capture.
+dotnet_diagnostic.CA2007.severity = none
