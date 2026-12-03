@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/QuickbaseNet.Mcp.Http/QuickbaseNet.Mcp.Http.csproj" />
     <Project Path="src/QuickbaseNet.Mcp.Stdio/QuickbaseNet.Mcp.Stdio.csproj" />
     <Project Path="src/QuickbaseNet.Mcp/QuickbaseNet.Mcp.csproj" />
   </Folder>
