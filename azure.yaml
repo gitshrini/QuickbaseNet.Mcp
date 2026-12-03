@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+
+name: quickbasenet-mcp
+metadata:
+  template: quickbasenet-mcp@0.1.0
+
+infra:
+  provider: bicep
+  path: infra
+
+services:
+  mcp:
+    project: ./src/QuickbaseNet.Mcp.Http
+    language: dotnet
+    host: containerapp
+    docker:
+      path: ../../Dockerfile
+      context: ../..
+
+hooks:
+  preprovision:
+    posix:
+      shell: sh
+      run: ./infra/scripts/entra-app.sh
+      interactive: true
+      continueOnError: false
