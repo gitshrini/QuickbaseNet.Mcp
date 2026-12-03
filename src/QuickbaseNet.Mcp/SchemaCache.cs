@@ -30,7 +30,8 @@ public sealed class SchemaCache(QuickbaseClient client, AppCatalog catalog, Serv
         field.Unique,
         field.IsReadOnly,
         Choices(field.Properties),
-        settings.HiddenFields.Matches(tableId, field.Id, field.Label));
+        settings.HiddenFields.Matches(tableId, field.Id, field.Label),
+        field.AppearsByDefault);
 
     private static string[]? Choices(JsonElement? properties) =>
         properties is { ValueKind: JsonValueKind.Object } props

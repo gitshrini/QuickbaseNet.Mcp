@@ -9,6 +9,7 @@ namespace QuickbaseNet.Mcp;
 /// <param name="ReadOnly">Whether Quickbase computes the value.</param>
 /// <param name="Choices">Allowed values of a multiple-choice field.</param>
 /// <param name="Hidden">Whether <c>QB_HIDDEN_FIELDS</c> hides it.</param>
+/// <param name="AppearsByDefault">Whether Quickbase shows it on new reports.</param>
 public sealed record SchemaField(
     int Fid,
     string Label,
@@ -17,7 +18,8 @@ public sealed record SchemaField(
     bool Unique,
     bool ReadOnly,
     IReadOnlyList<string>? Choices,
-    bool Hidden)
+    bool Hidden,
+    bool AppearsByDefault = false)
 {
     /// <summary>How the field can be filtered and written.</summary>
     public FieldKind Kind { get; } = FieldKinds.Of(Type);
