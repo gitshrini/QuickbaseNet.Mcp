@@ -1,0 +1,90 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build:
+    name: build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # MinVer reads the version from tags.
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - run: dotnet restore
+
+      - run: dotnet build --configuration Release --no-restore
+
+      - run: dotnet test --configuration Release --no-build
+
+      - run: dotnet pack src/QuickbaseNet.Mcp.Stdio --configuration Release --no-build --output artifacts
+
+      - name: Upload package
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@v5
+        with:
+          name: package
+          path: artifacts/*
+
+  aot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      # Fails on any trim or AOT warning because warnings are errors.
+      - run: dotnet publish src/QuickbaseNet.Mcp.Stdio --configuration Release --runtime linux-x64 --output aot
+
+      - name: Smoke test
+        env:
+          QB_REALM: example.quickbase.com
+          QB_USER_TOKEN: not-a-real-token
+          QB_ALLOWED_APPS: bqexample1
+        run: |
+          # The server stops when stdin closes, so keep it open long enough for the replies.
+          {
+            printf '%s\n' \
+              '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"1"}}}' \
+              '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
+              '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
+            sleep 3
+          } | timeout 10 ./aot/QuickbaseNet.Mcp.Stdio > out.jsonl || true
+          grep -q '"query_records"' out.jsonl
+
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - run: docker build --build-arg VERSION=0.0.0-ci --tag quickbasenet-mcp:ci .
+
+  infra:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - run: az bicep build --file infra/main.bicep --stdout > /dev/null

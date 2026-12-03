@@ -1,0 +1,41 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    groups:
+      microsoft-extensions:
+        patterns:
+          - Microsoft.Extensions.*
+          - Microsoft.AspNetCore.*
+          - System.*
+      mcp:
+        patterns:
+          - ModelContextProtocol*
+      azure:
+        patterns:
+          - Azure.*
+      opentelemetry:
+        patterns:
+          - OpenTelemetry*
+      test:
+        patterns:
+          - xunit*
+    ignore:
+      # Stay on the .NET 10 LTS line until the project moves to the next LTS.
+      - dependency-name: Microsoft.Extensions.*
+        update-types: [version-update:semver-major]
+      - dependency-name: Microsoft.AspNetCore.*
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly

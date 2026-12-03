@@ -1,0 +1,21 @@
+name: Feature request
+description: A tool, option or behavior you need
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do
+      description: The task you want the assistant to handle first. The tool or option you have in mind second.
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: Safety
+      description: If this changes data, how should preview, apply and the allowlists apply to it?
+  - type: input
+    id: docs
+    attributes:
+      label: Quickbase API docs link
+      description: If this needs an endpoint, link its page on developer.quickbase.com.
