@@ -85,6 +85,7 @@ dotnet_diagnostic.IDE0040.severity = warning
 dotnet_diagnostic.IDE0044.severity = warning
 
 [tests/**.cs]
+dotnet_diagnostic.CS1591.severity = none
 dotnet_diagnostic.CA2007.severity = none
 dotnet_diagnostic.CA1707.severity = none
 dotnet_diagnostic.CA1515.severity = none

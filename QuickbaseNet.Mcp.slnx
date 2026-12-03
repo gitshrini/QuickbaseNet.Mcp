@@ -4,4 +4,7 @@
     <Project Path="src/QuickbaseNet.Mcp.Stdio/QuickbaseNet.Mcp.Stdio.csproj" />
     <Project Path="src/QuickbaseNet.Mcp/QuickbaseNet.Mcp.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/QuickbaseNet.Mcp.Tests/QuickbaseNet.Mcp.Tests.csproj" />
+  </Folder>
 </Solution>
