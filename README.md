@@ -6,6 +6,7 @@ An MCP server that lets Claude, GitHub Copilot and Cursor read Quickbase data an
 [![NuGet](https://img.shields.io/nuget/v/QuickbaseDotNet.Mcp.svg)](https://www.nuget.org/packages/QuickbaseDotNet.Mcp)
 [![Downloads](https://img.shields.io/nuget/dt/QuickbaseDotNet.Mcp.svg)](https://www.nuget.org/packages/QuickbaseDotNet.Mcp)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Glama](https://glama.ai/mcp/servers/gitshrini/QuickbaseNet.Mcp/badges/score.svg)](https://glama.ai/mcp/servers/gitshrini/QuickbaseNet.Mcp)
 
 <!-- mcp-name: io.github.gitshrini/quickbasenet-mcp -->
 
@@ -107,6 +108,8 @@ Add this to `~/.cursor/mcp.json` or `.cursor/mcp.json` in your project:
 ```
 
 Prefer a global install? `dotnet tool install -g QuickbaseDotNet.Mcp` puts `qb-mcp` on your PATH. Use `qb-mcp` as the command and drop the args.
+
+Also listed on [Glama](https://glama.ai/mcp/servers/gitshrini/QuickbaseNet.Mcp), where you can browse the tools and see the quality score before installing.
 
 ## Tools
 
