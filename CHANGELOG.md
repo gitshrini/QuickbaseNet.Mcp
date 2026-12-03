@@ -1,0 +1,23 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-03
+
+### Added
+
+- Stdio server packaged as the `QuickbaseDotNet.Mcp` dotnet tool (`qb-mcp`), runnable with `dnx QuickbaseDotNet.Mcp`.
+- HTTP host with stateless streamable HTTP, Entra ID bearer auth with `Quickbase.Read` and `Quickbase.Write` roles, Key Vault token through managed identity and per-caller rate limiting.
+- Tools: `get_app`, `list_tables`, `describe_table`, `query_records`, `count_records`, `run_report`, `preview_upsert`, `apply_upsert`, `preview_delete` and `apply_delete`.
+- Structured filters with label resolution, typo suggestions and operator checks by field type.
+- App and table allowlists, hidden fields, row caps and two-step writes with `change_id`.
+- Delete confirmation through MCP elicitation when the client supports it.
+- JSON lines audit log.
+- Table schemas as MCP resources and the `explore_table`, `find_stale_records` and `data_quality_check` prompts.
+- OpenTelemetry traces and metrics per tool call, with the Azure Monitor exporter in the HTTP host.
+- Dockerfile, Bicep and `azure.yaml` for Azure Container Apps.
+
+[Unreleased]: https://github.com/gitshrini/QuickbaseNet.Mcp/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/gitshrini/QuickbaseNet.Mcp/releases/tag/v0.1.0
