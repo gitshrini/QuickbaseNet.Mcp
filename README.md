@@ -225,21 +225,21 @@ The image is also published to `ghcr.io/gitshrini/quickbasenet-mcp` on every rel
 
 > **You:** How many open projects are over budget?
 >
-> **Claude** calls `describe_table` on Projects, then `count_records` with `Status equals Open` and `Over Budget equals true`.
+> **Assistant** calls `describe_table` on Projects, then `count_records` with `Status equals Open` and `Over Budget equals true`.
 >
-> **Claude:** 7 open projects are over budget. The largest overrun is Skylab at 112% of budget.
+> **Assistant:** 7 open projects are over budget. The largest overrun is Skylab at 112% of budget.
 
 > **You:** Mark these 3 tasks complete: Pour concrete, Order steel, Hire crane.
 >
-> **Claude** calls `query_records` to find their Record ID#s, then `preview_upsert` and shows you: 2 updates, 1 unchanged (Hire crane was already done).
+> **Assistant** calls `query_records` to find their Record ID#s, then `preview_upsert` and shows you: 2 updates, 1 unchanged (Hire crane was already done).
 >
 > **You:** Go ahead.
 >
-> **Claude** calls `apply_upsert` with the `change_id`: Updated 2, unchanged 1.
+> **Assistant** calls `apply_upsert` with the `change_id`: Updated 2, unchanged 1.
 
 > **You:** Delete the test projects I made last week.
 >
-> **Claude** calls `preview_delete` with `Name starts_with "TEST"` and `Date Created on_or_after 2026-11-23`, shows 4 matches with a sample and waits. Your client asks you to confirm before `apply_delete` runs.
+> **Assistant** calls `preview_delete` with `Name starts_with "TEST"` and `Date Created on_or_after 2026-11-23`, shows 4 matches with a sample and waits. Your client asks you to confirm before `apply_delete` runs.
 
 ## Troubleshooting
 
