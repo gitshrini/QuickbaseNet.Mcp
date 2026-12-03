@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json.Nodes;
 using ModelContextProtocol;
 
 namespace QuickbaseNet.Mcp;
@@ -62,6 +63,44 @@ public sealed class TableSchema
 
         // Hidden fields get the same answer as fields that do not exist, so the model cannot learn they are there.
         throw new McpException($"Unknown field '{text}' in table {Name}. Closest labels: {string.Join(", ", Closest(text).Select(l => "'" + l + "'"))}. Call describe_table for the full list.");
+    }
+
+    /// <summary>Describes the visible fields for the model.</summary>
+    public JsonObject ToJson()
+    {
+        var fields = new JsonArray();
+        foreach (var field in Visible)
+        {
+            var item = new JsonObject
+            {
+                ["fid"] = field.Fid,
+                ["label"] = field.Label,
+                ["type"] = field.Type,
+                ["required"] = field.Required,
+                ["unique"] = field.Unique,
+            };
+
+            if (field.ReadOnly)
+            {
+                item["read_only"] = true;
+            }
+
+            if (field.Choices is { Count: > 0 } choices)
+            {
+                item["choices"] = new JsonArray([.. choices.Select(c => (JsonNode)c)]);
+            }
+
+            fields.Add((JsonNode)item);
+        }
+
+        return new JsonObject
+        {
+            ["app_id"] = AppId,
+            ["table_id"] = TableId,
+            ["name"] = Name,
+            ["key_field"] = Find(KeyFieldId)?.Label ?? "Record ID#",
+            ["fields"] = fields,
+        };
     }
 
     /// <summary>Visible labels closest to a misspelled one, best first.</summary>
