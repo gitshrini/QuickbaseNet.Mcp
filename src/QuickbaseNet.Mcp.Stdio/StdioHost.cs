@@ -19,7 +19,7 @@ internal static class StdioHost
             : settings;
     }
 
-    /// <summary>Creates a host builder that serves MCP over stdin and stdout, or over the given streams.</summary>
+    /// <summary>Creates a host builder that serves MCP over stdin and stdout or over the given streams.</summary>
     public static HostApplicationBuilder CreateBuilder(ServerSettings settings, IConfiguration? configuration = null, Stream? input = null, Stream? output = null)
     {
         // The empty builder skips appsettings.json, which would otherwise be read from whatever folder the client starts us in.

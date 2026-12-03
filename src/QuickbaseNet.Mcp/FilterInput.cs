@@ -36,7 +36,7 @@ public sealed record FilterCondition
 {
     /// <summary>Field label or fid.</summary>
     [JsonPropertyName("field")]
-    [Description("Field label as shown by describe_table, or its fid.")]
+    [Description("Field label as shown by describe_table or its fid.")]
     public required string Field { get; init; }
 
     /// <summary>Comparison to apply.</summary>
@@ -62,7 +62,7 @@ public enum FilterOperator
     [JsonStringEnumMemberName("not_equals")]
     NotEqualTo,
 
-    /// <summary>Contains the text, or has the item for multi-select and user fields.</summary>
+    /// <summary>Contains the text. For multi-select and user fields, has the item.</summary>
     [JsonStringEnumMemberName("contains")]
     Contains,
 
@@ -70,11 +70,11 @@ public enum FilterOperator
     [JsonStringEnumMemberName("starts_with")]
     StartsWith,
 
-    /// <summary>Greater than, or after for dates.</summary>
+    /// <summary>Greater than. For dates, after.</summary>
     [JsonStringEnumMemberName("greater_than")]
     GreaterThan,
 
-    /// <summary>Less than, or before for dates.</summary>
+    /// <summary>Less than. For dates, before.</summary>
     [JsonStringEnumMemberName("less_than")]
     LessThan,
 

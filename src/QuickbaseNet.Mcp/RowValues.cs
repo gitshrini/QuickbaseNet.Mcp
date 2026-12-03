@@ -10,7 +10,7 @@ internal static class RowValues
     private static readonly JsonElement s_null = JsonElement.Parse("null");
 
     /// <summary>Converts a model value to what Quickbase expects for the field.</summary>
-    /// <returns>The value, or null with <paramref name="problem"/> set.</returns>
+    /// <returns>The value. Null when <paramref name="problem"/> is set.</returns>
     public static JsonElement? Normalize(JsonNode? node, SchemaField field, out string? problem, out string? warning)
     {
         problem = null;
@@ -107,7 +107,7 @@ internal static class RowValues
                     return null;
                 }
 
-                // Quickbase reads user values as {"id": ...}, where id is a user ID or an email address.
+                // Quickbase takes user values as an object with an id rather than a bare string.
                 JsonNode User(JsonElement u) => new JsonObject { ["id"] = u.GetString() };
                 return field.Type == "multiuser"
                     ? Element(new JsonArray([.. users.Select(User)]))

@@ -41,7 +41,7 @@ public sealed class QuickbasePrompts(TimeProvider time)
             3. Call query_records with the same filter, sorted by fid 2 ascending, limit 20.
 
             Report how many records are stale, list the oldest ones with their main identifying
-            field and last modified date, and point out any pattern such as a shared status or owner.
+            field and last modified date. Point out any pattern such as a shared status or owner.
             """;
     }
 
@@ -58,7 +58,7 @@ public sealed class QuickbasePrompts(TimeProvider time)
            fields plus fields such as owner, status, due date or amount. Skip built-in fields 1 to 5.
         2. For each of those fields call count_records with an is_empty condition on it.
         3. Call query_records for {table} with fields [{duplicateField}, Record ID#] sorted by
-           {duplicateField}, using next_skip to page if needed, and find values that appear more than once.
+           {duplicateField}. Use next_skip to page if needed and find values that appear more than once.
 
         Report a table of fields with their blank counts, then the duplicated {duplicateField} values
         with the Record ID#s that share them. Suggest fixes but do not change any data.

@@ -9,7 +9,7 @@ if (args is ["--version"])
     return 0;
 }
 
-var configuration = new ConfigurationBuilder().AddEnvironmentVariables().AddCommandLine(args).Build();
+var configuration = new ConfigurationBuilder().AddEnvironmentVariables().Build();
 
 ServerSettings settings;
 try
