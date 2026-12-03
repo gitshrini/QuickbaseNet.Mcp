@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-03
+
+### Fixed
+
+- `resources/list` no longer fails when Quickbase refuses one of the allowed apps. That app is left out and a warning is logged.
+
 ## [0.1.0] - 2026-12-03
 
 ### Added
@@ -19,5 +25,6 @@ All notable changes to this project are documented here. The format follows [Kee
 - OpenTelemetry traces and metrics per tool call, with the Azure Monitor exporter in the HTTP host.
 - Dockerfile, Bicep and `azure.yaml` for Azure Container Apps.
 
-[Unreleased]: https://github.com/gitshrini/QuickbaseNet.Mcp/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/gitshrini/QuickbaseNet.Mcp/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/gitshrini/QuickbaseNet.Mcp/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/gitshrini/QuickbaseNet.Mcp/releases/tag/v0.1.0
