@@ -4,6 +4,7 @@ An MCP server that lets Claude, GitHub Copilot and Cursor read Quickbase data an
 
 [![ci](https://github.com/gitshrini/QuickbaseNet.Mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/gitshrini/QuickbaseNet.Mcp/actions/workflows/ci.yml)
 [![NuGet](https://img.shields.io/nuget/v/QuickbaseDotNet.Mcp.svg)](https://www.nuget.org/packages/QuickbaseDotNet.Mcp)
+[![Downloads](https://img.shields.io/nuget/dt/QuickbaseDotNet.Mcp.svg)](https://www.nuget.org/packages/QuickbaseDotNet.Mcp)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 <!-- mcp-name: io.github.gitshrini/quickbasenet-mcp -->
