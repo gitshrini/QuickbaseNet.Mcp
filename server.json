@@ -1,0 +1,76 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.gitshrini/quickbasenet-mcp",
+  "title": "Quickbase",
+  "description": "Read Quickbase data and make previewed, allowlisted changes from Claude, Copilot or Cursor.",
+  "repository": {
+    "url": "https://github.com/gitshrini/QuickbaseNet.Mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "nuget",
+      "registryBaseUrl": "https://api.nuget.org/v3/index.json",
+      "identifier": "QuickbaseDotNet.Mcp",
+      "version": "0.1.0",
+      "runtimeHint": "dnx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "QB_REALM",
+          "description": "Quickbase realm host, such as acme.quickbase.com.",
+          "isRequired": true,
+          "isSecret": false
+        },
+        {
+          "name": "QB_USER_TOKEN",
+          "description": "Quickbase user token with access to the allowed apps.",
+          "isRequired": true,
+          "isSecret": true
+        },
+        {
+          "name": "QB_ALLOWED_APPS",
+          "description": "Comma separated app IDs the server may use.",
+          "isRequired": true,
+          "isSecret": false
+        },
+        {
+          "name": "QB_ALLOWED_TABLES",
+          "description": "Optional comma separated table IDs that narrow the allowed apps.",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "QB_MODE",
+          "description": "read registers read tools only. write adds preview and apply tools.",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "read",
+          "choices": ["read", "write"]
+        },
+        {
+          "name": "QB_MAX_ROWS",
+          "description": "Most rows a tool returns or changes in one call. Up to 5000.",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "200"
+        },
+        {
+          "name": "QB_HIDDEN_FIELDS",
+          "description": "Comma separated fids or labels that are never returned, such as SSN,Salary.",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "QB_AUDIT_LOG",
+          "description": "File path for a JSON lines audit log or stderr.",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}
