@@ -18,8 +18,11 @@ namespace QuickbaseNet.Mcp;
 [JsonSerializable(typeof(string[]))]
 internal sealed partial class McpJson : JsonSerializerContext
 {
+    private static JsonSerializerOptions? s_toolOptions;
+
     // Tool parameters and results go through the MCP SDK's options, so add this context in front of its resolver.
-    public static JsonSerializerOptions ToolOptions { get; } = new(McpJsonUtilities.DefaultOptions)
+    // Built on first use because a static initializer here can run before the generated Default is assigned.
+    public static JsonSerializerOptions ToolOptions => s_toolOptions ??= new(McpJsonUtilities.DefaultOptions)
     {
         TypeInfoResolver = JsonTypeInfoResolver.Combine(Default, McpJsonUtilities.DefaultOptions.TypeInfoResolver),
     };
