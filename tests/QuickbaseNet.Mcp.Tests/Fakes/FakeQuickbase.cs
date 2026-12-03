@@ -131,7 +131,7 @@ public sealed class FakeQuickbase : HttpMessageHandler
 
             if (existing is null)
             {
-                var rid = rows.Count == 0 ? 1 : rows.Max(r => r[3]!.GetValue<long>()) + 1;
+                var rid = rows.Count == 0 ? 1 : rows.Max(r => long.Parse(r[3]!.ToJsonString(), CultureInfo.InvariantCulture)) + 1;
                 values[3] = rid;
                 rows.Add(values);
                 created.Add(rid);
@@ -144,7 +144,7 @@ public sealed class FakeQuickbase : HttpMessageHandler
                 existing[fid] = value;
             }
 
-            (changed ? updated : unchanged).Add(existing[3]!.GetValue<long>());
+            (changed ? updated : unchanged).Add(long.Parse(existing[3]!.ToJsonString(), CultureInfo.InvariantCulture));
         }
 
         return Json(new JsonObject

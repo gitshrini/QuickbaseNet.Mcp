@@ -22,7 +22,7 @@ public static class Where
     {
         null => "",
         JsonValue value when value.GetValueKind() == JsonValueKind.String => value.GetValue<string>(),
-        JsonValue value when value.GetValueKind() == JsonValueKind.Number => value.GetValue<decimal>().ToString(CultureInfo.InvariantCulture),
+        JsonValue value when value.GetValueKind() == JsonValueKind.Number => decimal.Parse(value.ToJsonString(), NumberStyles.Float, CultureInfo.InvariantCulture).ToString(CultureInfo.InvariantCulture),
         JsonValue value => value.ToJsonString(),
         JsonArray array => string.Join(";", array.Select(Text)),
         JsonObject obj => Text(obj["email"] ?? obj["id"]),
