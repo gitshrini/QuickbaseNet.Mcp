@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+.git/
+.github/
+.azure/
+artifacts/
+TestResults/
+tests/
+infra/
+*.md
