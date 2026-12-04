@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- `llms.txt` at the repository root.
+
 ## [0.1.1] - 2026-12-03
 
 ### Fixed

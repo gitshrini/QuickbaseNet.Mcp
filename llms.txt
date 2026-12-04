@@ -1,0 +1,35 @@
+# QuickbaseDotNet.Mcp
+
+> Model Context Protocol server for Quickbase, written in .NET 10. Lets Claude, GitHub Copilot, Cursor and other MCP clients read Quickbase data and make previewed, allowlisted changes. Runs locally over stdio with `dnx QuickbaseDotNet.Mcp --yes` or on Azure Container Apps over streamable HTTP behind Microsoft Entra ID. MIT licensed. Unofficial, not affiliated with Quickbase, Inc.
+
+Key facts:
+
+- Required settings: `QB_REALM` (such as `acme.quickbase.com`), `QB_USER_TOKEN` and `QB_ALLOWED_APPS` (comma separated app IDs).
+- Read only by default. `QB_MODE=write` adds the write tools.
+- Writes take two calls: `preview_upsert` or `preview_delete` returns a `change_id` that lasts 5 minutes and works once, then `apply_upsert` or `apply_delete` performs it.
+- Filters are structured JSON with field labels or fids, so the model never writes Quickbase query syntax.
+- `QB_HIDDEN_FIELDS` keeps sensitive fields out of every query, result and schema.
+- Tools: `get_app`, `list_tables`, `describe_table`, `query_records`, `count_records`, `run_report`, `preview_upsert`, `apply_upsert`, `preview_delete` and `apply_delete`.
+
+## Docs
+
+- [README](https://raw.githubusercontent.com/gitshrini/QuickbaseNet.Mcp/main/README.md): client setup for Claude Desktop, Claude Code, VS Code and Cursor, tools, filters, configuration, safety model, Azure deployment and troubleshooting
+- [Changelog](https://raw.githubusercontent.com/gitshrini/QuickbaseNet.Mcp/main/CHANGELOG.md): what changed in each release
+- [Security policy](https://raw.githubusercontent.com/gitshrini/QuickbaseNet.Mcp/main/SECURITY.md): how to report a vulnerability
+
+## Install
+
+- [NuGet package](https://www.nuget.org/packages/QuickbaseDotNet.Mcp): run with `dnx QuickbaseDotNet.Mcp --yes` or install with `dotnet tool install -g QuickbaseDotNet.Mcp`
+- [MCP registry entry](https://raw.githubusercontent.com/gitshrini/QuickbaseNet.Mcp/main/server.json): listed as `io.github.gitshrini/quickbasenet-mcp`
+- [Container image](https://github.com/gitshrini/QuickbaseNet.Mcp/pkgs/container/quickbasenet-mcp): `ghcr.io/gitshrini/quickbasenet-mcp` for the HTTP host
+
+## Related
+
+- [QuickbaseDotNet SDK](https://github.com/gitshrini/QuickbaseNet): the .NET client this server uses for every Quickbase call
+- [SDK llms.txt](https://raw.githubusercontent.com/gitshrini/QuickbaseNet/main/llms.txt): docs for writing .NET code against Quickbase
+- [QuickbaseDotNet.AI](https://www.nuget.org/packages/QuickbaseDotNet.AI): the same idea as in-process Microsoft.Extensions.AI tools for your own .NET app
+
+## Optional
+
+- [Contributing](https://raw.githubusercontent.com/gitshrini/QuickbaseNet.Mcp/main/CONTRIBUTING.md)
+- [Model Context Protocol](https://modelcontextprotocol.io/)

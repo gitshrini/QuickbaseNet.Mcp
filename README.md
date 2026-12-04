@@ -275,6 +275,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the layout.
 
 [QuickbaseNet](https://github.com/gitshrini/QuickbaseNet) is the .NET SDK this server uses for every Quickbase call. Use it directly when you want typed records, source-generated mappers and retries in your own apps.
 
+[QuickbaseDotNet.AI](https://www.nuget.org/packages/QuickbaseDotNet.AI) gives the same kind of tools to an `IChatClient` inside your own .NET app, without running a server.
+
+[`llms.txt`](llms.txt) lists these docs for tools that read it.
+
 ## License
 
 [MIT](LICENSE)
