@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- Updated QuickbaseDotNet and QuickbaseDotNet.Extensions.DependencyInjection to 0.2.0.
+
+### Security
+
+- Updated the 10.0.x ASP.NET Core and Microsoft.Extensions packages to 10.0.16, which brings in System.Text.Json 10.0.16 (CVE-2026-128145, GHSA-jhxf-6qff-p2jg).
+
 ## [0.1.1] - 2026-12-03
 
 ### Fixed
