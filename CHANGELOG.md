@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-15
+
 ### Changed
 
 - Updated QuickbaseDotNet and QuickbaseDotNet.Extensions.DependencyInjection to 0.2.0.
@@ -33,6 +35,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - OpenTelemetry traces and metrics per tool call, with the Azure Monitor exporter in the HTTP host.
 - Dockerfile, Bicep and `azure.yaml` for Azure Container Apps.
 
-[Unreleased]: https://github.com/gitshrini/QuickbaseNet.Mcp/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/gitshrini/QuickbaseNet.Mcp/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/gitshrini/QuickbaseNet.Mcp/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/gitshrini/QuickbaseNet.Mcp/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/gitshrini/QuickbaseNet.Mcp/releases/tag/v0.1.0
