@@ -114,7 +114,9 @@ internal static class RowValues
                     : Element(User(users[0]));
 
             default:
-                problem = $"{field.Label} is a {field.Type} field, which this server does not write.";
+                problem = field.Type == "file"
+                    ? $"{field.Label} is a file field. Use preview_attach_file to add a file to it."
+                    : $"{field.Label} is a {field.Type} field, which this server does not write.";
                 return null;
         }
     }

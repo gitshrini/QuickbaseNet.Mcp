@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using ModelContextProtocol;
@@ -17,7 +18,7 @@ public sealed class ChangeTools(QuickbaseClient client, SchemaCache schemas, Cha
     /// <summary>Tool names this type registers.</summary>
     public static readonly IReadOnlySet<string> Names = new HashSet<string>(StringComparer.Ordinal)
     {
-        "preview_upsert", "apply_upsert", "preview_delete", "apply_delete",
+        "preview_upsert", "apply_upsert", "preview_delete", "apply_delete", "preview_attach_file", "apply_attach_file",
     };
 
     /// <summary>Previews an upsert.</summary>
@@ -221,6 +222,91 @@ public sealed class ChangeTools(QuickbaseClient client, SchemaCache schemas, Cha
             ["failed_rows"] = new JsonObject { ["from"] = first, ["to"] = last, ["outcome_unknown"] = ex.OutcomeUnknown },
         };
     }
+
+    /// <summary>Previews attaching a file.</summary>
+    [McpServerTool(Name = "preview_attach_file", Title = "Preview file attachment", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [Description("Checks a file you want to attach to a record and shows what would change, without writing anything. Pass the contents as text or base64, up to 1 MB. Returns a change_id, valid for 5 minutes, to pass to apply_attach_file once the user agrees. Attaching adds a new version; earlier versions stay.")]
+    public Task<JsonObject> PreviewAttachFile(
+        [Description("Table ID from list_tables.")] string table,
+        [Description("Record ID# of the record.")] long recordId,
+        [Description("Label or fid of the file field.")] string field,
+        [Description("File name, such as report.csv.")] string fileName,
+        [Description("File contents as text. Use for text files.")] string? text = null,
+        [Description("File contents as base64. Use for binary files.")] string? contentBase64 = null,
+        CancellationToken cancellationToken = default) =>
+        calls.RunAsync("preview_attach_file", async call =>
+        {
+            call.Table = table;
+            var schema = await schemas.GetAsync(table, cancellationToken).ConfigureAwait(false);
+            call.App = schema.AppId;
+            var fileField = FileContent.FileField(schema, field);
+            var name = fileName?.Trim() is { Length: > 0 } trimmed && trimmed.IndexOfAny(['/', '\\']) < 0
+                ? trimmed
+                : throw new McpException("fileName must be a plain file name such as report.csv.");
+            var content = FileContent.Read(text, contentBase64);
+
+            var current = await FileContent.AttachmentAsync(client, schema, recordId, fileField, cancellationToken).ConfigureAwait(false);
+            var change = await changes.AddAsync(new PendingChange
+            {
+                Kind = ChangeKind.AttachFile,
+                Caller = calls.CallerId,
+                AppId = schema.AppId,
+                TableId = schema.TableId,
+                RecordId = recordId,
+                FileFieldId = fileField.Fid,
+                FileName = name,
+                FileContent = Convert.ToBase64String(content),
+            }, cancellationToken).ConfigureAwait(false);
+
+            call.ChangeId = change.Id;
+            call.Rows = 1;
+            var summary = $"Would attach {name} ({FileContent.Size(content.Length)}) to {fileField.Label} on record {recordId}";
+            summary += current?.Latest is { } latest
+                ? $" as version {(current.Versions.Max(v => v.VersionNumber) + 1).ToString(CultureInfo.InvariantCulture)}. The current file, {latest.FileName}, stays as version {latest.VersionNumber.ToString(CultureInfo.InvariantCulture)}."
+                : ". The field is empty now.";
+
+            return new JsonObject
+            {
+                ["summary"] = summary,
+                ["change_id"] = change.Id,
+                ["expires_at"] = change.ExpiresAt.ToString("u", CultureInfo.InvariantCulture),
+            };
+        });
+
+    /// <summary>Applies a previewed file attachment.</summary>
+    [McpServerTool(Name = "apply_attach_file", Title = "Apply file attachment", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false)]
+    [Description("Attaches the file shown by preview_attach_file. Only call it after the user has seen the preview and agreed. A change_id works once and expires after 5 minutes.")]
+    public Task<JsonObject> ApplyAttachFile(
+        [Description("change_id returned by preview_attach_file.")] string changeId,
+        CancellationToken cancellationToken = default) =>
+        calls.RunAsync("apply_attach_file", async call =>
+        {
+            call.ChangeId = changeId;
+            var change = await changes.TakeAsync(changeId, ChangeKind.AttachFile, calls.CallerId, cancellationToken).ConfigureAwait(false);
+            call.Table = change.TableId;
+            call.App = change.AppId;
+            await schemas.GetAsync(change.TableId, cancellationToken).ConfigureAwait(false);
+
+            var recordId = change.RecordId!.Value;
+            var attachment = await client.Files.UploadAsync(
+                change.TableId,
+                recordId,
+                change.FileFieldId!.Value,
+                change.FileName!,
+                Convert.FromBase64String(change.FileContent!),
+                cancellationToken).ConfigureAwait(false);
+
+            call.Rows = 1;
+            var version = attachment?.Latest?.VersionNumber;
+            return new JsonObject
+            {
+                ["summary"] = version is null
+                    ? $"Attached {change.FileName} to record {recordId}."
+                    : $"Attached {change.FileName} to record {recordId} as version {version.Value.ToString(CultureInfo.InvariantCulture)}.",
+                ["record_id"] = recordId,
+                ["version"] = version,
+            };
+        });
 
     /// <summary>Previews a delete.</summary>
     [McpServerTool(Name = "preview_delete", Title = "Preview delete", ReadOnly = true, Idempotent = true, OpenWorld = false)]

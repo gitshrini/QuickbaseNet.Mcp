@@ -121,10 +121,13 @@ Also listed on [Glama](https://glama.ai/mcp/servers/gitshrini/QuickbaseNet.Mcp),
 | `query_records` | Records with structured filters, sorting and paging. Returns `next_skip` when more rows exist. |
 | `count_records` | How many records match a filter. |
 | `run_report` | Rows of a saved report, with paging. |
+| `get_file` | A file attached to a record, as text or base64, up to 1 MB. Any version. |
 | `preview_upsert` | What a create or update would change, plus validation problems. Returns a `change_id`. Writes nothing. |
 | `apply_upsert` | Writes a previewed upsert. Write mode only. |
 | `preview_delete` | How many records a delete would remove and a sample of 5. Returns a `change_id`. |
 | `apply_delete` | Deletes previewed records, up to `QB_MAX_ROWS`. Write mode only. |
+| `preview_attach_file` | Which record and field a file would go to and the version it would become. Returns a `change_id`. |
+| `apply_attach_file` | Adds the previewed file as a new version. Earlier versions stay. Write mode only. |
 
 The server also exposes each allowed table's schema as a resource at `quickbase://{appId}/{tableId}/schema` and three prompts: `explore_table`, `find_stale_records` and `data_quality_check`.
 

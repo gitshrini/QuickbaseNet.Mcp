@@ -20,6 +20,9 @@ public sealed class FakeQuickbase : HttpMessageHandler
 
     public List<(HttpMethod Method, string Path, string? Body)> Requests { get; } = [];
 
+    /// <summary>File versions by table, record and field, oldest first.</summary>
+    public Dictionary<(string Table, long Record, int Field), List<(string Name, byte[] Data)>> Files { get; } = [];
+
     /// <summary>Upsert requests that succeed before every later one is rejected with 400. Null never fails.</summary>
     public int? FailUpsertsAfter { get; set; }
 
@@ -56,6 +59,7 @@ public sealed class FakeQuickbase : HttpMessageHandler
             ("POST", "records") when FailUpsertsAfter is { } limit && Interlocked.Increment(ref _upserts) > limit => BadRequest(),
             ("POST", "records") => Upsert(JsonNode.Parse(body!)!.AsObject()),
             ("DELETE", "records") => Delete(JsonNode.Parse(body!)!.AsObject()),
+            ("GET", var r) when r.StartsWith("files/", StringComparison.Ordinal) => Download(r.Split('/')),
             _ => NotFound(),
         };
     }
@@ -127,10 +131,17 @@ public sealed class FakeQuickbase : HttpMessageHandler
         var merge = request["mergeFieldId"]?.GetValue<int>() ?? 3;
         var rows = Rows(table);
         List<long> created = [], updated = [], unchanged = [];
+        List<Dictionary<int, JsonNode?>> touched = [];
 
         foreach (var item in request["data"]!.AsArray())
         {
             var values = item!.AsObject().ToDictionary(p => int.Parse(p.Key, CultureInfo.InvariantCulture), p => p.Value!["value"]?.DeepClone());
+            var uploads = values.Where(v => v.Value is JsonObject o && o.ContainsKey("fileName")).ToList();
+            foreach (var (fid, _) in uploads)
+            {
+                values.Remove(fid);
+            }
+
             var existing = values.TryGetValue(merge, out var key) && key is not null
                 ? rows.FirstOrDefault(r => Where.Text(r.GetValueOrDefault(merge)) == Where.Text(key))
                 : null;
@@ -141,8 +152,13 @@ public sealed class FakeQuickbase : HttpMessageHandler
                 values[3] = rid;
                 rows.Add(values);
                 created.Add(rid);
+                Attach(table, values, uploads);
+                touched.Add(values);
                 continue;
             }
+
+            Attach(table, existing, uploads);
+            touched.Add(existing);
 
             var changed = values.Any(v => Where.Text(existing.GetValueOrDefault(v.Key)) != Where.Text(v.Value));
             foreach (var (fid, value) in values)
@@ -153,9 +169,13 @@ public sealed class FakeQuickbase : HttpMessageHandler
             (changed ? updated : unchanged).Add(long.Parse(existing[3]!.ToJsonString(), CultureInfo.InvariantCulture));
         }
 
+        var returned = request["fieldsToReturn"]?.AsArray().Select(n => n!.GetValue<int>()).ToArray() ?? [];
+        var data = new JsonArray([.. touched.Select(row => (JsonNode)new JsonObject(returned.Append(3).Distinct().Select(fid =>
+            KeyValuePair.Create(fid.ToString(CultureInfo.InvariantCulture), (JsonNode?)new JsonObject { ["value"] = row.GetValueOrDefault(fid)?.DeepClone() }))))]);
+
         return Json(new JsonObject
         {
-            ["data"] = new JsonArray(),
+            ["data"] = data,
             ["metadata"] = new JsonObject
             {
                 ["createdRecordIds"] = new JsonArray([.. created.Select(id => (JsonNode)id)]),
@@ -164,6 +184,55 @@ public sealed class FakeQuickbase : HttpMessageHandler
                 ["totalNumberOfRecordsProcessed"] = created.Count + updated.Count + unchanged.Count,
             },
         });
+    }
+
+    private void Attach(string table, Dictionary<int, JsonNode?> row, List<KeyValuePair<int, JsonNode?>> uploads)
+    {
+        var rid = long.Parse(row[3]!.ToJsonString(), CultureInfo.InvariantCulture);
+        foreach (var (fid, value) in uploads)
+        {
+            AddFile(table, rid, fid, value!["fileName"]!.GetValue<string>(), Convert.FromBase64String(value["data"]!.GetValue<string>()));
+            row[fid] = FileValue(table, rid, fid);
+        }
+    }
+
+    /// <summary>Adds a file version and returns the field value Quickbase would report.</summary>
+    public JsonNode AddFile(string table, long record, int field, string name, byte[] data)
+    {
+        var key = (table, record, field);
+        if (!Files.TryGetValue(key, out var versions))
+        {
+            Files[key] = versions = [];
+        }
+
+        versions.Add((name, data));
+        return FileValue(table, record, field);
+    }
+
+    private JsonObject FileValue(string table, long record, int field) => new()
+    {
+        ["url"] = $"files/{table}/{record}/{field}/{Files[(table, record, field)].Count}",
+        ["versions"] = new JsonArray([.. Files[(table, record, field)].Select((f, i) => (JsonNode)new JsonObject
+        {
+            ["versionNumber"] = i + 1,
+            ["fileName"] = f.Name,
+            ["uploaded"] = "2026-11-30T10:00:00Z",
+        })]),
+    };
+
+    private HttpResponseMessage Download(string[] path)
+    {
+        var key = (path[1], long.Parse(path[2], CultureInfo.InvariantCulture), int.Parse(path[3], CultureInfo.InvariantCulture));
+        var version = int.Parse(path[4], CultureInfo.InvariantCulture);
+        if (!Files.TryGetValue(key, out var versions) || version < 1 || version > versions.Count)
+        {
+            return NotFound();
+        }
+
+        var (name, data) = versions[version - 1];
+        var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(Convert.ToBase64String(data), Encoding.ASCII, "application/octet-stream") };
+        response.Content.Headers.ContentDisposition = new System.Net.Http.Headers.ContentDispositionHeaderValue("attachment") { FileName = name };
+        return response;
     }
 
     private HttpResponseMessage Delete(JsonObject request)
