@@ -13,7 +13,8 @@ public static class QuickbaseMcpServiceCollectionExtensions
         "Reads and changes Quickbase data. Start with get_app or list_tables to find table IDs, then describe_table " +
         "before filtering so you use real field labels. Filters are structured: a list of conditions with field, operator " +
         "and value. Writes take two steps. preview_upsert or preview_delete returns a change_id, then apply_upsert or " +
-        "apply_delete uses it. Show the user the preview and get their agreement before applying.";
+        "apply_delete uses it. Show the user the preview and get their agreement before applying. get_file reads an " +
+        "attached file, and preview_attach_file then apply_attach_file adds one.";
 
     /// <summary>Registers tools, prompts, resources and the services they use.</summary>
     /// <param name="services">Service collection.</param>

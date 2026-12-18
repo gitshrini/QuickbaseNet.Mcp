@@ -38,7 +38,7 @@ public sealed class ChangeStore(IDistributedCache cache, TimeProvider time) : ID
     public async Task<PendingChange> TakeAsync(string changeId, ChangeKind kind, string caller, CancellationToken cancellationToken)
     {
         var id = changeId?.Trim() ?? "";
-        var preview = kind == ChangeKind.Upsert ? "preview_upsert" : "preview_delete";
+        var preview = kind.PreviewTool();
 
         // Serialized so two apply calls racing on one ID cannot both see it before either removes it.
         await _take.WaitAsync(cancellationToken).ConfigureAwait(false);
@@ -63,7 +63,7 @@ public sealed class ChangeStore(IDistributedCache cache, TimeProvider time) : ID
 
             if (change.Kind != kind)
             {
-                throw new McpException($"change_id {id} is for a {change.Kind.ToString().ToLowerInvariant()}. Call apply_{change.Kind.ToString().ToLowerInvariant()} with it.");
+                throw new McpException($"change_id {id} is for a {change.Kind.Noun()}. Call {change.Kind.ApplyTool()} with it.");
             }
 
             await cache.RemoveAsync(Key(id), cancellationToken).ConfigureAwait(false);

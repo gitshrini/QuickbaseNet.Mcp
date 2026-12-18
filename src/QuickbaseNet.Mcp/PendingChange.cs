@@ -12,6 +12,32 @@ public enum ChangeKind
 
     /// <summary>Delete records.</summary>
     Delete,
+
+    /// <summary>Add a file version to one record.</summary>
+    AttachFile,
+}
+
+/// <summary>Tool names for each kind of change.</summary>
+public static class ChangeKinds
+{
+    /// <summary>The preview tool that makes a change of this kind.</summary>
+    public static string PreviewTool(this ChangeKind kind) => kind switch
+    {
+        ChangeKind.Upsert => "preview_upsert",
+        ChangeKind.Delete => "preview_delete",
+        _ => "preview_attach_file",
+    };
+
+    /// <summary>How messages name a change of this kind.</summary>
+    public static string Noun(this ChangeKind kind) => kind switch
+    {
+        ChangeKind.Upsert => "upsert",
+        ChangeKind.Delete => "delete",
+        _ => "file attachment",
+    };
+
+    /// <summary>The apply tool that takes a change of this kind.</summary>
+    public static string ApplyTool(this ChangeKind kind) => "apply" + kind.PreviewTool()["preview".Length..];
 }
 
 /// <summary>A previewed change waiting for its apply call.</summary>
@@ -43,6 +69,18 @@ public sealed record PendingChange
 
     /// <summary>Rows of an upsert, keyed by fid.</summary>
     public IReadOnlyList<Dictionary<int, JsonElement>> Rows { get; init; } = [];
+
+    /// <summary>Record a file is attached to.</summary>
+    public long? RecordId { get; init; }
+
+    /// <summary>File field to attach to.</summary>
+    public int? FileFieldId { get; init; }
+
+    /// <summary>Name of the attached file.</summary>
+    public string? FileName { get; init; }
+
+    /// <summary>File contents, base64.</summary>
+    public string? FileContent { get; init; }
 
     /// <summary>When the change can no longer be applied.</summary>
     public DateTimeOffset ExpiresAt { get; init; }

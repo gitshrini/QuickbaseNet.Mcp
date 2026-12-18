@@ -71,6 +71,8 @@ public static class SampleRealm
             Project(5, "Skylab", "Open", 3000, 3200, "2026-05-20", "Over and out", "2026-10-10T16:45:00Z"),
         ];
 
+        realm.Records[Projects][0][17] = realm.AddFile(Projects, 1, 17, "plan.txt", "Phase 1: site survey\nPhase 2: pour"u8.ToArray());
+
         realm.Records[Tasks] = [Task(1, "Pour concrete", false), Task(2, "Order steel", false), Task(3, "Hire crane", true)];
         realm.Records[Payroll] = [new() { [3] = 1, [6] = "Dana" }];
 
