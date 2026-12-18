@@ -156,11 +156,22 @@ public sealed class ChangeTools(QuickbaseClient client, SchemaCache schemas, Cha
                 return data;
             });
 
-            var result = await client.Records.UpsertAsync(
-                change.TableId,
-                rows,
-                new UpsertOptions { MergeFieldId = change.MergeFieldId, WriteNulls = true },
-                cancellationToken).ConfigureAwait(false);
+            UpsertResult result;
+            try
+            {
+                result = await client.Records.UpsertAsync(
+                    change.TableId,
+                    rows,
+                    new UpsertOptions { MergeFieldId = change.MergeFieldId, WriteNulls = true },
+                    cancellationToken).ConfigureAwait(false);
+            }
+            catch (UpsertException ex) when (ex.FailedRowIndex > 0)
+            {
+                // Earlier batches are saved and the change_id is spent, so say exactly what landed.
+                call.Outcome = "partial";
+                call.Rows = ex.Completed.CreatedRecordIds.Count + ex.Completed.UpdatedRecordIds.Count;
+                return PartialUpsert(ex, change.Rows.Count);
+            }
 
             call.Rows = result.CreatedRecordIds.Count + result.UpdatedRecordIds.Count;
             var output = new JsonObject
@@ -185,6 +196,31 @@ public sealed class ChangeTools(QuickbaseClient client, SchemaCache schemas, Cha
 
             return output;
         });
+
+    // The inner message already carries Quickbase's description; never the raw body.
+    private static string Reason(UpsertException ex) => (ex.InnerException?.Message ?? ex.Message).TrimEnd('.') + ".";
+
+    private static JsonObject PartialUpsert(UpsertException ex, int total)
+    {
+        var first = ex.FailedRowIndex + 1;
+        var last = ex.FailedRowIndex + ex.FailedRowCount;
+        var saved = ex.Completed;
+        var summary = $"Saved rows 1-{ex.FailedRowIndex} of {total} (created {saved.CreatedRecordIds.Count}, updated {saved.UpdatedRecordIds.Count}, unchanged {saved.UnchangedRecordIds.Count}). "
+            + $"Rows {first}-{last} failed: {Reason(ex)} "
+            + (ex.OutcomeUnknown
+                ? $"Quickbase may have saved rows {first}-{last}; check them before retrying. "
+                : $"Rows {first}-{last} were not saved. ")
+            + (last < total ? $"Rows after {last} were not sent. " : "")
+            + $"Run preview_upsert again with rows {first}-{total} to finish.";
+
+        return new JsonObject
+        {
+            ["summary"] = summary,
+            ["created_record_ids"] = Ids(saved.CreatedRecordIds),
+            ["updated_record_ids"] = Ids(saved.UpdatedRecordIds),
+            ["failed_rows"] = new JsonObject { ["from"] = first, ["to"] = last, ["outcome_unknown"] = ex.OutcomeUnknown },
+        };
+    }
 
     /// <summary>Previews a delete.</summary>
     [McpServerTool(Name = "preview_delete", Title = "Preview delete", ReadOnly = true, Idempotent = true, OpenWorld = false)]

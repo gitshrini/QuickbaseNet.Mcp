@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- Updated QuickbaseDotNet and QuickbaseDotNet.Extensions.DependencyInjection to 0.3.0. Creates are no longer retried after a 502, 503 or 504, requests are paced to Quickbase's 100 per 10 seconds, and dropped connections are retried for reads.
+- When a later batch of `apply_upsert` fails, the result lists the rows already saved and the rows to send again instead of reporting the whole change as failed.
+
 ## [0.1.2] - 2026-12-15
 
 ### Changed
