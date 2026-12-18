@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- `get_file` reads a file attachment, as text for text files and base64 otherwise, up to 1 MB.
+- `preview_attach_file` and `apply_attach_file` add a file to a record as a new version, with the same preview and change_id flow as other writes.
+
 ### Changed
 
 - Updated QuickbaseDotNet and QuickbaseDotNet.Extensions.DependencyInjection to 0.3.0. Creates are no longer retried after a 502, 503 or 504, requests are paced to Quickbase's 100 per 10 seconds, and dropped connections are retried for reads.

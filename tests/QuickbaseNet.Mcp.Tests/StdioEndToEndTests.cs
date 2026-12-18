@@ -27,7 +27,7 @@ public sealed class StdioEndToEndTests : IAsyncDisposable
 
         var tools = await client.ListToolsAsync(cancellationToken: Ct);
 
-        Assert.Equal(["count_records", "describe_table", "get_app", "list_tables", "query_records", "run_report"], tools.Select(t => t.Name).Order());
+        Assert.Equal(["count_records", "describe_table", "get_app", "get_file", "list_tables", "query_records", "run_report"], tools.Select(t => t.Name).Order());
         Assert.All(tools, t => Assert.True(t.ProtocolTool.Annotations?.ReadOnlyHint));
     }
 
@@ -38,7 +38,7 @@ public sealed class StdioEndToEndTests : IAsyncDisposable
 
         var tools = await client.ListToolsAsync(cancellationToken: Ct);
 
-        Assert.Equal(10, tools.Count);
+        Assert.Equal(13, tools.Count);
         Assert.True(tools.Single(t => t.Name == "apply_delete").ProtocolTool.Annotations?.DestructiveHint);
     }
 

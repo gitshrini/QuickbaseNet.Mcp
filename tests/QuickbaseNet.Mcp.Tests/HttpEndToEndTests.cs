@@ -83,7 +83,7 @@ public sealed class HttpEndToEndTests : IDisposable
         var count = await client.CallToolAsync("count_records", new Dictionary<string, object?> { ["table"] = SampleRealm.Projects }, cancellationToken: Ct);
         var apply = await Record(() => client.CallToolAsync("apply_delete", new Dictionary<string, object?> { ["changeId"] = "0123456789abcdef01234567" }, cancellationToken: Ct).AsTask());
 
-        Assert.Equal(6, tools.Count);
+        Assert.Equal(7, tools.Count);
         Assert.DoesNotContain(tools, t => ChangeTools.Names.Contains(t.Name));
         Assert.Equal("""{"totalRecords":5}""", Text(count));
         Assert.IsType<McpProtocolException>(apply);
@@ -102,7 +102,7 @@ public sealed class HttpEndToEndTests : IDisposable
         }, cancellationToken: Ct)))!;
         var applied = await client.CallToolAsync("apply_upsert", new Dictionary<string, object?> { ["changeId"] = preview["change_id"]!.GetValue<string>() }, cancellationToken: Ct);
 
-        Assert.Equal(10, tools.Count);
+        Assert.Equal(13, tools.Count);
         Assert.Equal("0 creates, 2 updates, 1 unchanged. No problems.", preview["summary"]!.GetValue<string>());
         Assert.StartsWith("Created 0, updated 2, unchanged 1.", JsonNode.Parse(Text(applied))!["summary"]!.GetValue<string>(), StringComparison.Ordinal);
         Assert.All(_realm.Records[SampleRealm.Tasks], r => Assert.Equal("true", Where.Text(r[7])));
@@ -115,7 +115,7 @@ public sealed class HttpEndToEndTests : IDisposable
 
         var tools = await client.ListToolsAsync(cancellationToken: Ct);
 
-        Assert.Equal(6, tools.Count);
+        Assert.Equal(7, tools.Count);
     }
 
     [Fact]

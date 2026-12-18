@@ -101,6 +101,45 @@ public sealed class QuickbaseTools(QuickbaseClient client, AppCatalog catalog, S
             return Page(page, schema, offset, limit > top ? top : null);
         });
 
+    /// <summary>Reads a file attachment.</summary>
+    [McpServerTool(Name = "get_file", Title = "Get file", ReadOnly = true, Idempotent = true, OpenWorld = false)]
+    [Description("Reads a file attached to a record. Text files come back as text and other files as base64. Files over 1 MB are refused.")]
+    public Task<JsonObject> GetFile(
+        [Description("Table ID from list_tables.")] string table,
+        [Description("Record ID# of the record.")] long recordId,
+        [Description("Label or fid of the file field.")] string field,
+        [Description("Version to read. Leave out for the latest.")] int? version = null,
+        CancellationToken cancellationToken = default) =>
+        calls.RunAsync("get_file", async call =>
+        {
+            call.Table = table;
+            var schema = await schemas.GetAsync(table, cancellationToken).ConfigureAwait(false);
+            call.App = schema.AppId;
+            var fileField = FileContent.FileField(schema, field);
+
+            var attachment = await FileContent.AttachmentAsync(client, schema, recordId, fileField, cancellationToken).ConfigureAwait(false);
+            var target = version is { } number
+                ? attachment?.Versions.FirstOrDefault(v => v.VersionNumber == number)
+                    ?? throw new McpException($"{fileField.Label} on record {recordId} has no version {number}.")
+                : attachment?.Latest ?? throw new McpException($"{fileField.Label} on record {recordId} is empty.");
+
+            using var buffer = new MemoryStream();
+            await client.Files.DownloadToAsync(schema.TableId, recordId, fileField.Fid, target.VersionNumber, new LimitedStream(buffer, FileContent.MaxBytes), cancellationToken).ConfigureAwait(false);
+
+            var content = buffer.ToArray();
+            call.Rows = 1;
+            var result = new JsonObject
+            {
+                ["file_name"] = target.FileName,
+                ["version"] = target.VersionNumber,
+                ["versions"] = attachment!.Versions.Count,
+                ["size"] = FileContent.Size(content.Length),
+            };
+
+            FileContent.Write(result, content);
+            return result;
+        });
+
     /// <summary>Counts records.</summary>
     [McpServerTool(Name = "count_records", Title = "Count records", ReadOnly = true, Idempotent = true, OpenWorld = false)]
     [Description("Counts the records in a table that match a filter without returning them. Use it for how-many questions.")]

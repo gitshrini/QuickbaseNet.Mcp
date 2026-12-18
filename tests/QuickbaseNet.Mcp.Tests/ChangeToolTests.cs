@@ -51,7 +51,7 @@ public class ChangeToolTests
             "Row 1: Unknown field 'Stauts' in table Projects. Closest labels: 'Status', 'Tags', 'Spent'. Call describe_table for the full list.",
             "Row 2: Over Budget is calculated by Quickbase and cannot be written.",
             "Row 2: Budget takes a number, got \"a lot\".",
-            "Row 5: Attachment is a file field, which this server does not write.",
+            "Row 5: Attachment is a file field. Use preview_attach_file to add a file to it.",
             "Rows 5 and 6 both have Record ID# 3.",
             "Row 3: creates a record but leaves required field Name empty.",
             "Row 4: no record has Record ID# 99. Leave Record ID# out to create a new record.",
