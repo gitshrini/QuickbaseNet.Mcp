@@ -83,6 +83,25 @@ public class ChangeToolTests
     }
 
     [Fact]
+    public async Task Apply_upsert_reports_saved_rows_when_a_later_batch_fails()
+    {
+        using var harness = new Harness(new() { ["QB_MAX_ROWS"] = "1500" });
+        var rows = Enumerable.Range(1, 1200).Select(i => new JsonObject { ["Name"] = $"Bulk {i}" }).ToArray();
+        var preview = await harness.Write.PreviewUpsert(SampleRealm.Projects, rows, cancellationToken: Ct);
+        harness.Realm.FailUpsertsAfter = 1;
+
+        var applied = await harness.Write.ApplyUpsert(preview["change_id"]!.GetValue<string>(), Ct);
+
+        Assert.Equal(
+            "Saved rows 1-1000 of 1200 (created 1000, updated 0, unchanged 0). Rows 1001-1200 failed: Quickbase returned 400: Bad Request. Rejected by the test. "
+                + "Rows 1001-1200 were not saved. Run preview_upsert again with rows 1001-1200 to finish.",
+            applied["summary"]!.GetValue<string>());
+        Assert.Equal(1000, applied["created_record_ids"]!.AsArray().Count);
+        Assert.Equal("""{"from":1001,"to":1200,"outcome_unknown":false}""", applied["failed_rows"]!.ToJsonString());
+        Assert.Contains("\"outcome\":\"partial\"", harness.AuditLines[^1], StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Change_ids_expire_after_five_minutes()
     {
         using var harness = new Harness();

@@ -20,6 +20,11 @@ public sealed class FakeQuickbase : HttpMessageHandler
 
     public List<(HttpMethod Method, string Path, string? Body)> Requests { get; } = [];
 
+    /// <summary>Upsert requests that succeed before every later one is rejected with 400. Null never fails.</summary>
+    public int? FailUpsertsAfter { get; set; }
+
+    private int _upserts;
+
     public QuickbaseClient CreateClient() =>
         new(new HttpClient(this, disposeHandler: false), new QuickbaseOptions { Realm = "fake.quickbase.com", UserToken = "test-token" });
 
@@ -48,6 +53,7 @@ public sealed class FakeQuickbase : HttpMessageHandler
                 Fields.TryGetValue(query["tableId"]!, out var fields) ? Json(new JsonArray([.. fields.Select(f => f.DeepClone())])) : NotFound(),
             ("POST", "records/query") => Query(JsonNode.Parse(body!)!.AsObject()),
             ("POST", var r) when r.StartsWith("reports/", StringComparison.Ordinal) => Report(r.Split('/')[1], query),
+            ("POST", "records") when FailUpsertsAfter is { } limit && Interlocked.Increment(ref _upserts) > limit => BadRequest(),
             ("POST", "records") => Upsert(JsonNode.Parse(body!)!.AsObject()),
             ("DELETE", "records") => Delete(JsonNode.Parse(body!)!.AsObject()),
             _ => NotFound(),
@@ -173,6 +179,11 @@ public sealed class FakeQuickbase : HttpMessageHandler
     private static HttpResponseMessage Json(JsonNode node) => new(HttpStatusCode.OK)
     {
         Content = new StringContent(node.ToJsonString(), Encoding.UTF8, "application/json"),
+    };
+
+    private static HttpResponseMessage BadRequest() => new(HttpStatusCode.BadRequest)
+    {
+        Content = new StringContent("""{"message":"Bad Request","description":"Rejected by the test."}""", Encoding.UTF8, "application/json"),
     };
 
     private static HttpResponseMessage NotFound() => new(HttpStatusCode.NotFound)
